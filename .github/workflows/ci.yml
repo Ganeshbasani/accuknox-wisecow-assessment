@@ -51,11 +51,7 @@ jobs:
         shell: powershell
         env:
           IMAGE: ${{ needs.build.outputs.image }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_ACTOR: ${{ github.actor }}
         run: |
-          $env:GH_TOKEN | docker login ghcr.io -u $env:GH_ACTOR --password-stdin
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           docker pull $env:IMAGE
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
