@@ -1,0 +1,8 @@
+# Local files and credentials
+Dockerfile.txt
+*.key
+*.pem
+*.crt
+.kube/
+__pycache__/
+*.pyc

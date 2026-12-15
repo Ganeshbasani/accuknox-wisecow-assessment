@@ -1,0 +1,8 @@
+.git
+.github
+scripts
+Dockerfile.txt
+*.key
+*.pem
+*.crt
+__pycache__

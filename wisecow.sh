@@ -1,46 +1,40 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 
 SRVPORT=4499
 RSPFILE=response
 
-rm -f $RSPFILE
-mkfifo $RSPFILE
-
-get_api() {
-	read line
-	echo $line
-}
+rm -f "$RSPFILE"
+mkfifo "$RSPFILE"
 
 handleRequest() {
-    # 1) Process the request
-	get_api
-	mod=`fortune`
+    # Read the request line.
+    IFS= read -r request || return
 
-cat <<EOF > $RSPFILE
-HTTP/1.1 200
+    # Read the remaining headers until the empty line.
+    while IFS= read -r header; do
+        header=${header%$'\r'}
+        [ -z "$header" ] && break
+    done
 
+    echo "$request"
 
-<pre>`cowsay $mod`</pre>
-EOF
+    # Generate the HTML response.
+    message=$(fortune | cowsay)
+    body="<pre>$message</pre>"
+
+    # Send HTTP headers and the response body.
+    {
+        printf 'HTTP/1.1 200 OK\r\n'
+        printf 'Content-Type: text/html; charset=utf-8\r\n'
+        printf 'Connection: close\r\n'
+        printf '\r\n'
+        printf '%s\n' "$body"
+    } > "$RSPFILE"
 }
 
-prerequisites() {
-	command -v cowsay >/dev/null 2>&1 &&
-	command -v fortune >/dev/null 2>&1 || 
-		{ 
-			echo "Install prerequisites."
-			exit 1
-		}
-}
+echo "Wisdom served on port=$SRVPORT..."
 
-main() {
-	prerequisites
-	echo "Wisdom served on port=$SRVPORT..."
-
-	while [ 1 ]; do
-		cat $RSPFILE | nc -lN $SRVPORT | handleRequest
-		sleep 0.01
-	done
-}
-
-main
+while true; do
+    cat "$RSPFILE" | nc -lN "$SRVPORT" | handleRequest
+    sleep 0.01
+done

@@ -1,28 +1,81 @@
-# Cow wisdom web server
+# AccuKnox DevOps Trainee Assessment â€” Wisecow
 
-## Prerequisites
+## Overview
 
-```
-sudo apt install fortune-mod cowsay -y
-```
+This project containerizes and deploys the Wisecow application on Kubernetes.
 
-## How to use?
+The original project is available at:
+https://github.com/nyrahul/wisecow
 
-1. Run `./wisecow.sh`
-2. Point the browser to server port (default 4499)
+The original application uses fortune and cowsay. This implementation retains
+that output and uses a Python HTTP server for reliable HTTP handling.
 
-## What to expect?
-![wisecow](https://github.com/nyrahul/wisecow/assets/9133227/8d6bfde3-4a5a-480e-8d55-3fef60300d98)
+## Files
 
-# Problem Statement
-Deploy the wisecow application as a k8s app
+- `Dockerfile` â€” builds the application image.
+- `server.py` â€” serves fortune and cowsay output over HTTP.
+- `wisecow.sh` â€” modified Bash implementation based on the original project.
+- `wisecow-k8s.yaml` â€” Kubernetes Deployment and Service.
+- `wisecow-ingress.yaml` â€” Traefik HTTPS Ingress.
+- `.github/workflows/ci.yml` â€” builds and pushes an image to GHCR on main.
+- `scripts/system_health.py` â€” Linux system health monitor.
+- `scripts/app_health.py` â€” HTTP application health checker.
 
-## Requirement
-1. Create Dockerfile for the image and corresponding k8s manifest to deploy in k8s env. The wisecow service should be exposed as k8s service.
-2. Github action for creating new image when changes are made to this repo
-3. [Challenge goal]: Enable secure TLS communication for the wisecow app.
+## Docker
 
-## Expected Artifacts
-1. Github repo containing the app with corresponding dockerfile, k8s manifest, any other artifacts needed.
-2. Github repo with corresponding github action.
-3. Github repo should be kept private and the access should be enabled for following github IDs: nyrahul
+Build and run:
+
+    docker build -t wisecow:v3 .
+    docker run -d --name wisecow-app -p 4499:4499 wisecow:v3
+
+Open http://localhost:4499.
+
+## Kubernetes
+
+The manifest currently references the locally built image `wisecow:v3`.
+Make that image available to your cluster before applying:
+
+    kubectl apply -f wisecow-k8s.yaml
+    kubectl rollout status deployment/wisecow
+    kubectl port-forward service/wisecow 8081:80
+
+Open http://localhost:8081. Press Ctrl+C to stop port forwarding.
+
+## TLS
+
+Traefik is used as the Ingress controller. The Ingress expects a Kubernetes
+TLS secret named `wisecow-tls` for `localhost`.
+
+HTTPS was tested locally with a self-signed certificate and curl configured
+to trust that certificate. The certificate is for local testing only. TLS
+terminates at Traefik; traffic from Traefik to Wisecow uses HTTP.
+
+Do not commit private keys or credentials to this repository.
+
+## CI/CD
+
+The GitHub Actions workflow builds and pushes an image to GitHub Container
+Registry on pushes to `main`. Its image tag uses the commit SHA.
+
+The workflow includes an optional deployment job for a Windows self-hosted runner. Both the build and deployment jobs still need to be tested on GitHub. The deployment requires an existing Wisecow Deployment, Docker Desktop, kubectl, and a trusted runner with access to the docker-desktop cluster. Set ENABLE_DEPLOY to true only after configuring the runner.
+
+## Problem Statement 2
+
+### System health monitor
+
+    python3 scripts/system_health.py
+
+Checks CPU, memory, disk and visible process count against thresholds.
+Run it on Linux. Container results may reflect container or VM limits.
+
+### Application health checker
+
+    python3 scripts/app_health.py http://localhost:4499/
+
+Reports UP for a successful HTTP response and DOWN for an HTTP error or
+connection failure. It performs a point-in-time check, not historical uptime.
+
+## License
+
+The upstream Wisecow project is distributed under Apache License 2.0.
+See `LICENSE`.
