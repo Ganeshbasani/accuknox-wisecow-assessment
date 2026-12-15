@@ -1,81 +1,124 @@
-# AccuKnox DevOps Trainee Assessment ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Wisecow
+# AccuKnox DevOps Trainee Assessment: Wisecow
 
-## Overview
+This project packages and deploys [Wisecow](https://github.com/nyrahul/wisecow) on Kubernetes. It includes a Docker image, a Kubernetes Deployment and Service, a TLS Ingress, a GitHub Actions pipeline, and two Python monitoring scripts.
 
-This project containerizes and deploys the Wisecow application on Kubernetes.
+The original application uses `fortune` and `cowsay` to generate a message. This project preserves that output and uses a Python HTTP server for request handling. The modified Bash implementation is also included as `wisecow.sh`; the Docker image runs `server.py`.
 
-The original project is available at:
-https://github.com/nyrahul/wisecow
+## Project files
 
-The original application uses fortune and cowsay. This implementation retains
-that output and uses a Python HTTP server for reliable HTTP handling.
+| File | Purpose |
+| --- | --- |
+| `Dockerfile` | Builds the Wisecow application image. |
+| `server.py` | Serves the generated message over HTTP on port 4499. |
+| `wisecow.sh` | Modified Bash implementation based on the upstream project. |
+| `wisecow-k8s.yaml` | Kubernetes Deployment and ClusterIP Service. |
+| `wisecow-ingress.yaml` | Traefik Ingress for local HTTPS. |
+| `.github/workflows/ci.yml` | Builds and pushes the image and optionally deploys it. |
+| `scripts/system_health.py` | Checks Linux system health metrics. |
+| `scripts/app_health.py` | Checks an application URL using HTTP status codes. |
 
-## Files
+## Prerequisites
 
-- `Dockerfile` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â builds the application image.
-- `server.py` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â serves fortune and cowsay output over HTTP.
-- `wisecow.sh` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â modified Bash implementation based on the original project.
-- `wisecow-k8s.yaml` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Kubernetes Deployment and Service.
-- `wisecow-ingress.yaml` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Traefik HTTPS Ingress.
-- `.github/workflows/ci.yml` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â builds and pushes an image to GHCR on main.
-- `scripts/system_health.py` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Linux system health monitor.
-- `scripts/app_health.py` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â HTTP application health checker.
+- Docker and a running Kubernetes cluster with `kubectl` configured.
+- Python 3 for the monitoring scripts.
+- Traefik, Helm, and OpenSSL for the local HTTPS example.
+- GitHub Actions and GitHub Container Registry access for the pipeline.
 
-## Docker
+## Run with Docker
 
-Build and run:
+```sh
+docker build -t wisecow:v3 .
+docker run -d --name wisecow-app -p 4499:4499 wisecow:v3
+```
 
-    docker build -t wisecow:v3 .
-    docker run -d --name wisecow-app -p 4499:4499 wisecow:v3
+Open http://localhost:4499 or run:
 
-Open http://localhost:4499.
+```sh
+curl -i http://localhost:4499/
+```
 
-## Kubernetes
+Stop and remove this container when finished with `docker rm -f wisecow-app`.
 
-The manifest currently references the locally built image `wisecow:v3`.
-Make that image available to your cluster before applying:
+## Deploy to Kubernetes
 
-    kubectl apply -f wisecow-k8s.yaml
-    kubectl rollout status deployment/wisecow
-    kubectl port-forward service/wisecow 8081:80
+The manifest uses `wisecow:v3`. Build that image first and make it available to the cluster. The local Docker Desktop cluster used for the assessment could access it; other clusters may require an image registry or an image-loading step.
 
-Open http://localhost:8081. Press Ctrl+C to stop port forwarding.
+```sh
+kubectl apply -f wisecow-k8s.yaml
+kubectl rollout status deployment/wisecow
+kubectl get pods,svc
+kubectl port-forward service/wisecow 8081:80
+```
 
-## TLS
+Keep port forwarding running and open http://localhost:8081. Press Ctrl+C in the forwarding terminal to stop it.
 
-Traefik is used as the Ingress controller. The Ingress expects a Kubernetes
-TLS secret named `wisecow-tls` for `localhost`.
+## Local HTTPS with Traefik
 
-HTTPS was tested locally with a self-signed certificate and curl configured
-to trust that certificate. The certificate is for local testing only. TLS
-terminates at Traefik; traffic from Traefik to Wisecow uses HTTP.
+The Ingress expects a Traefik controller and a TLS Secret named `wisecow-tls` in the same namespace as the application. The following example uses a self-signed certificate for `localhost`.
 
-Do not commit private keys or credentials to this repository.
+Install Traefik if it is not already installed:
 
-## CI/CD
+```sh
+helm repo add traefik https://traefik.github.io/charts
+helm repo update
+helm install traefik traefik/traefik --namespace traefik --create-namespace --set service.spec.type=ClusterIP
+kubectl rollout status deployment/traefik -n traefik --timeout=180s
+```
 
-The GitHub Actions workflow builds and pushes an image to GitHub Container
-Registry on pushes to `main`. Its image tag uses the commit SHA.
+Generate a certificate in a temporary directory outside the repository and create the Secret. Run the following in a shell with OpenSSL available:
 
-The workflow includes an optional deployment job for a Windows self-hosted runner. The build-and-push job completed successfully on GitHub Actions. The deployment job was tested successfully using a Windows self-hosted runner and the local Docker Desktop Kubernetes cluster. The deployment requires an existing Wisecow Deployment, Docker Desktop, kubectl, and a trusted runner with access to the docker-desktop cluster. Set ENABLE_DEPLOY to true only after configuring the runner.
+```sh
+mkdir -p /tmp/wisecow-tls
+openssl req -x509 -nodes -newkey rsa:2048 \
+  -keyout /tmp/wisecow-tls/tls.key -out /tmp/wisecow-tls/tls.crt \
+  -days 30 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost"
+kubectl create secret tls wisecow-tls --cert=/tmp/wisecow-tls/tls.crt --key=/tmp/wisecow-tls/tls.key
+kubectl apply -f wisecow-ingress.yaml
+kubectl -n traefik port-forward service/traefik 8443:443
+```
 
-## Problem Statement 2
+In a second terminal, test the certificate and application:
+
+```sh
+curl --cacert /tmp/wisecow-tls/tls.crt -i https://localhost:8443/
+```
+
+A self-signed certificate is for local testing and is not trusted by browsers by default. TLS terminates at Traefik; traffic from Traefik to the application uses HTTP. Use a trusted certificate and a real domain for a public deployment. Never commit private keys or credentials.
+
+## GitHub Actions CI/CD
+
+On pushes to `main` and manual dispatch, the workflow builds and pushes an image tagged with the commit SHA to GitHub Container Registry. The optional deployment job runs when the repository variable `ENABLE_DEPLOY` is set to `true`.
+
+The deployment job uses a Windows self-hosted runner, pulls the image and updates the existing `wisecow` Deployment in the `docker-desktop` context. It requires the laptop, Docker Desktop, Kubernetes cluster and runner to be running; it does not create the initial Deployment or TLS Secret. Restrict the runner to trusted workflows.
+
+The build and deployment were tested successfully on the local Docker Desktop cluster. The Kubernetes manifest still specifies the local `wisecow:v3` image; the workflow updates the running Deployment to the image built for the commit.
+
+## Problem Statement 2: Python scripts
 
 ### System health monitor
 
-    python3 scripts/system_health.py
+```sh
+python3 scripts/system_health.py
+```
 
-Checks CPU, memory, disk and visible process count against thresholds.
-Run it on Linux. Container results may reflect container or VM limits.
+On Linux, the script samples CPU over one second and reports memory, disk usage for `/`, and the count of PIDs visible in `/proc`. It prints `ALERT` when a configured threshold is exceeded. Thresholds are defined at the top of the script. The process count is a count of visible processes, not a count of only actively running processes. When run in a container, the values reflect its Linux environment and visibility.
 
 ### Application health checker
 
-    python3 scripts/app_health.py http://localhost:4499/
+```sh
+python3 scripts/app_health.py http://localhost:4499/
+```
 
-Reports UP for a successful HTTP response and DOWN for an HTTP error or
-connection failure. It performs a point-in-time check, not historical uptime.
+The script reports `UP` for a successful final HTTP response and `DOWN` for an HTTP error or connection failure. It returns exit code 0 for UP, 1 for DOWN, and 2 for incorrect usage. It follows redirects and checks current availability, not historical uptime.
+
+## Validation performed
+
+- Built and ran the Docker image locally.
+- Deployed Wisecow to Docker Desktop Kubernetes and accessed it through the Service.
+- Tested local HTTPS through Traefik with a self-signed certificate and received HTTP 200.
+- Ran the GitHub Actions build and deployment on a self-hosted runner.
+- Ran the system health script and tested both UP and DOWN cases for the application checker.
 
 ## License
 
-The upstream Wisecow project is distributed under Apache License 2.0.
-See `LICENSE`.
+The upstream Wisecow project is distributed under the Apache License 2.0. See [LICENSE](LICENSE).
