@@ -1,4 +1,4 @@
-# AccuKnox DevOps Trainee Assessment â€” Wisecow
+# AccuKnox DevOps Trainee Assessment Ã¢â‚¬â€ Wisecow
 
 ## Overview
 
@@ -12,14 +12,14 @@ that output and uses a Python HTTP server for reliable HTTP handling.
 
 ## Files
 
-- `Dockerfile` â€” builds the application image.
-- `server.py` â€” serves fortune and cowsay output over HTTP.
-- `wisecow.sh` â€” modified Bash implementation based on the original project.
-- `wisecow-k8s.yaml` â€” Kubernetes Deployment and Service.
-- `wisecow-ingress.yaml` â€” Traefik HTTPS Ingress.
-- `.github/workflows/ci.yml` â€” builds and pushes an image to GHCR on main.
-- `scripts/system_health.py` â€” Linux system health monitor.
-- `scripts/app_health.py` â€” HTTP application health checker.
+- `Dockerfile` Ã¢â‚¬â€ builds the application image.
+- `server.py` Ã¢â‚¬â€ serves fortune and cowsay output over HTTP.
+- `wisecow.sh` Ã¢â‚¬â€ modified Bash implementation based on the original project.
+- `wisecow-k8s.yaml` Ã¢â‚¬â€ Kubernetes Deployment and Service.
+- `wisecow-ingress.yaml` Ã¢â‚¬â€ Traefik HTTPS Ingress.
+- `.github/workflows/ci.yml` Ã¢â‚¬â€ builds and pushes an image to GHCR on main.
+- `scripts/system_health.py` Ã¢â‚¬â€ Linux system health monitor.
+- `scripts/app_health.py` Ã¢â‚¬â€ HTTP application health checker.
 
 ## Docker
 
@@ -57,7 +57,7 @@ Do not commit private keys or credentials to this repository.
 The GitHub Actions workflow builds and pushes an image to GitHub Container
 Registry on pushes to `main`. Its image tag uses the commit SHA.
 
-The workflow includes an optional deployment job for a Windows self-hosted runner. Both the build and deployment jobs still need to be tested on GitHub. The deployment requires an existing Wisecow Deployment, Docker Desktop, kubectl, and a trusted runner with access to the docker-desktop cluster. Set ENABLE_DEPLOY to true only after configuring the runner.
+The workflow includes an optional deployment job for a Windows self-hosted runner. The build-and-push job completed successfully on GitHub Actions. The optional deployment job has not yet been tested. The deployment requires an existing Wisecow Deployment, Docker Desktop, kubectl, and a trusted runner with access to the docker-desktop cluster. Set ENABLE_DEPLOY to true only after configuring the runner.
 
 ## Problem Statement 2
 
