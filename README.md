@@ -1,4 +1,4 @@
-# AccuKnox DevOps Trainee Assessment ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Wisecow
+# AccuKnox DevOps Trainee Assessment ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Wisecow
 
 ## Overview
 
@@ -12,14 +12,14 @@ that output and uses a Python HTTP server for reliable HTTP handling.
 
 ## Files
 
-- `Dockerfile` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â builds the application image.
-- `server.py` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â serves fortune and cowsay output over HTTP.
-- `wisecow.sh` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â modified Bash implementation based on the original project.
-- `wisecow-k8s.yaml` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Kubernetes Deployment and Service.
-- `wisecow-ingress.yaml` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Traefik HTTPS Ingress.
-- `.github/workflows/ci.yml` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â builds and pushes an image to GHCR on main.
-- `scripts/system_health.py` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Linux system health monitor.
-- `scripts/app_health.py` ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â HTTP application health checker.
+- `Dockerfile` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â builds the application image.
+- `server.py` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â serves fortune and cowsay output over HTTP.
+- `wisecow.sh` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â modified Bash implementation based on the original project.
+- `wisecow-k8s.yaml` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Kubernetes Deployment and Service.
+- `wisecow-ingress.yaml` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Traefik HTTPS Ingress.
+- `.github/workflows/ci.yml` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â builds and pushes an image to GHCR on main.
+- `scripts/system_health.py` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Linux system health monitor.
+- `scripts/app_health.py` ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â HTTP application health checker.
 
 ## Docker
 
